@@ -1,0 +1,88 @@
+﻿import { lazy, Suspense } from "react";
+import { Navigate, Route, Routes } from "react-router";
+
+import { AppLoadingScreen } from "@/features/auth/components/app-loading-screen";
+import {
+  GuestRoute,
+  ProtectedRoute,
+} from "@/features/auth/components/route-guards";
+import { useAuthStore } from "@/features/auth/store/auth.store";
+
+const AuthLayout = lazy(() =>
+  import("@/features/auth/components/auth-layout").then((module) => ({
+    default: module.AuthLayout,
+  })),
+);
+const LandingPage = lazy(() =>
+  import("@/features/landing/pages/landing-page").then((module) => ({
+    default: module.LandingPage,
+  })),
+);
+const LoginPage = lazy(() =>
+  import("@/features/auth/pages/login-page").then((module) => ({
+    default: module.LoginPage,
+  })),
+);
+const RegisterPage = lazy(() =>
+  import("@/features/auth/pages/register-page").then((module) => ({
+    default: module.RegisterPage,
+  })),
+);
+const DashboardLayout = lazy(() =>
+  import("@/features/dashboard/components/dashboard-layout").then((module) => ({
+    default: module.DashboardLayout,
+  })),
+);
+const DashboardPage = lazy(() =>
+  import("@/features/dashboard/pages/dashboard-page").then((module) => ({
+    default: module.DashboardPage,
+  })),
+);
+const ModulePlaceholderPage = lazy(() =>
+  import("@/features/dashboard/pages/module-placeholder-page").then(
+    (module) => ({
+      default: module.ModulePlaceholderPage,
+    }),
+  ),
+);
+
+
+function RootRedirect() {
+  const status = useAuthStore((state) => state.status);
+
+  if (status === "booting") return <AppLoadingScreen />;
+
+  return (
+    <Navigate
+      to={status === "authenticated" ? "/app" : "/auth/login"}
+      replace
+    />
+  );
+}
+
+export function AppRouter() {
+  return (
+    <Suspense fallback={<AppLoadingScreen />}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+
+        <Route element={<GuestRoute />}>
+          <Route path="/auth" element={<AuthLayout />}>
+            <Route index element={<Navigate to="login" replace />} />
+            <Route path="login" element={<LoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
+          </Route>
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/app" element={<DashboardLayout />}>
+            <Route index element={<DashboardPage />} />
+            <Route path="*" element={<ModulePlaceholderPage />} />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<RootRedirect />} />
+      </Routes>
+    </Suspense>
+  );
+}
