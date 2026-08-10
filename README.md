@@ -81,3 +81,4 @@ Bitta responsive sidebar component quyidagi mustaqil konfiguratsiyalarni render 
 - MEMBER — discover, catalog, my books, reservations, favorites, personal library, activity, subscription.
 
 Backend auth auditi: [docs/backend-auth-audit.md](docs/backend-auth-audit.md).
+# Varoqla-Front
