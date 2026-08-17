@@ -219,12 +219,19 @@ export function LandingHero() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="h-13 rounded-[.9rem] px-7 text-[15px]">
-              <Link to={authenticated ? "/app" : "/auth/register"}>
-                {authenticated ? "Ish maydoniga o'tish" : "Bepul boshlash"}
-                <ArrowRight />
-              </Link>
-            </Button>
+                    <Button
+            asChild
+            size="lg"
+            className="h-13 rounded-[.9rem] px-7 text-[15px] !bg-[#064E3B] !text-white hover:!bg-[#053F30]"
+          >
+            <Link
+              to={authenticated ? "/app" : "/auth/register"}
+              className="!text-white"
+            >
+              {authenticated ? "Ish maydoniga o'tish" : "Bepul boshlash"}
+              <ArrowRight className="!text-white" />
+            </Link>
+          </Button>
             <Button asChild variant="outline" size="lg" className="h-13 rounded-[.9rem] bg-white/62 px-7">
               <a href="#imkoniyatlar">
                 Imkoniyatlarni ko'rish

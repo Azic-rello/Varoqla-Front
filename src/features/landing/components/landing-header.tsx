@@ -83,12 +83,15 @@ export function LandingHeader() {
                 <Button asChild variant="ghost" className="h-10 px-4">
                   <Link to="/auth/login">Kirish</Link>
                 </Button>
-                <Button asChild className="h-10 rounded-xl px-4">
-                  <Link to="/auth/register">
-                    Bepul boshlash
-                    <ArrowRight />
-                  </Link>
-                </Button>
+             <Button
+              asChild
+              className="h-10 rounded-xl px-4 !bg-[#064E3B] !text-white hover:!bg-[#053F30]"
+            >
+              <Link to="/auth/register" className="!text-white">
+                Bepul boshlash
+                <ArrowRight className="!text-white" />
+              </Link>
+            </Button>
               </>
             )}
             </div>
@@ -110,7 +113,7 @@ export function LandingHeader() {
                 animate={{ opacity: 1, rotate: 0, scale: 1 }}
                 exit={{ opacity: 0, rotate: 30, scale: 0.75 }}
                 transition={{ duration: 0.16 }}
-              >
+              > 
                 {menuOpen ? <X /> : <Menu />}
               </motion.span>
             </AnimatePresence>
@@ -151,7 +154,7 @@ export function LandingHeader() {
                       <Button asChild variant="outline">
                         <Link to="/auth/login">Kirish</Link>
                       </Button>
-                      <Button asChild>
+                      <Button className="text-white" asChild>
                         <Link to="/auth/register">Boshlash</Link>
                       </Button>
                     </>

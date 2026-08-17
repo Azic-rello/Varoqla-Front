@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router"
 import {
   ChevronUp,
+  Home,
   LogOut,
   Settings,
   UserRound,
@@ -216,6 +217,10 @@ export function AppSidebar({
             <DropdownMenuItem onSelect={() => navigate("/app/profile")}>
               <UserRound />
               Profil
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate("/")}>
+              <Home />
+              Bosh sahifaga qaytish
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => navigate("/app/settings")}>
               <Settings />
