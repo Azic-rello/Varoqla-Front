@@ -1,5 +1,5 @@
 ﻿import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router";
+import { Navigate, Outlet, Route, Routes } from "react-router";
 
 import { AppLoadingScreen } from "@/features/auth/components/app-loading-screen";
 import {
@@ -45,6 +45,16 @@ const ModulePlaceholderPage = lazy(() =>
     }),
   ),
 );
+const UserPage = lazy(() =>
+  import("@/features/admin/pages/foydalanuvchi/UserPage").then((module) => ({
+    default: module.default,
+  })),
+);
+const SuperAdminPage = lazy(() =>
+  import("@/features/admin/pages/SuperAdmin").then((module) => ({
+    default: module.default,
+  })),
+);
 
 
 function RootRedirect() {
@@ -58,6 +68,16 @@ function RootRedirect() {
       replace
     />
   );
+}
+
+function RoleRoute({ allowedRoles }: { allowedRoles: string[] }) {
+  const user = useAuthStore((state) => state.user);
+
+  if (!user || !allowedRoles.includes(user.role)) {
+    return <Navigate to="/app" replace />;
+  }
+
+  return <Outlet />;
 }
 
 export function AppRouter() {
@@ -77,6 +97,20 @@ export function AppRouter() {
         <Route element={<ProtectedRoute />}>
           <Route path="/app" element={<DashboardLayout />}>
             <Route index element={<DashboardPage />} />
+            <Route path="users">
+              <Route
+                element={
+                  <RoleRoute allowedRoles={["ADMIN", "SUPER_ADMIN"]} />
+                }
+              >
+                <Route index element={<UserPage />} />
+              </Route>
+              <Route
+                element={<RoleRoute allowedRoles={["SUPER_ADMIN"]} />}
+              >
+                <Route path="superadmin" element={<SuperAdminPage />} />
+              </Route>
+            </Route>
             <Route path="*" element={<ModulePlaceholderPage />} />
           </Route>
         </Route>
