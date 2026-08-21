@@ -13,31 +13,37 @@ const AuthLayout = lazy(() =>
     default: module.AuthLayout,
   })),
 );
+
 const LandingPage = lazy(() =>
   import("@/features/landing/pages/landing-page").then((module) => ({
     default: module.LandingPage,
   })),
 );
+
 const LoginPage = lazy(() =>
   import("@/features/auth/pages/login-page").then((module) => ({
     default: module.LoginPage,
   })),
 );
+
 const RegisterPage = lazy(() =>
   import("@/features/auth/pages/register-page").then((module) => ({
     default: module.RegisterPage,
   })),
 );
+
 const DashboardLayout = lazy(() =>
   import("@/features/dashboard/components/dashboard-layout").then((module) => ({
     default: module.DashboardLayout,
   })),
 );
+
 const DashboardPage = lazy(() =>
   import("@/features/dashboard/pages/dashboard-page").then((module) => ({
     default: module.DashboardPage,
   })),
 );
+
 const ModulePlaceholderPage = lazy(() =>
   import("@/features/dashboard/pages/module-placeholder-page").then(
     (module) => ({
@@ -45,22 +51,34 @@ const ModulePlaceholderPage = lazy(() =>
     }),
   ),
 );
+
+// Users
 const UserPage = lazy(() =>
   import("@/features/admin/pages/foydalanuvchi/UserPage").then((module) => ({
     default: module.default,
   })),
 );
+
+// Super Admin
 const SuperAdminPage = lazy(() =>
-  import("@/features/admin/pages/SuperAdmin").then((module) => ({
+  import("@/features/admin/pages/foydalanuvchi/SuperAdmin").then((module) => ({
     default: module.default,
   })),
 );
 
+// Library
+const LibraryPage = lazy(() =>
+  import("@/features/admin/pages/library/LibraryPage").then((module) => ({
+    default: module.default,
+  })),
+);
 
 function RootRedirect() {
   const status = useAuthStore((state) => state.status);
 
-  if (status === "booting") return <AppLoadingScreen />;
+  if (status === "booting") {
+    return <AppLoadingScreen />;
+  }
 
   return (
     <Navigate
@@ -84,8 +102,10 @@ export function AppRouter() {
   return (
     <Suspense fallback={<AppLoadingScreen />}>
       <Routes>
+        {/* Landing */}
         <Route path="/" element={<LandingPage />} />
 
+        {/* Auth */}
         <Route element={<GuestRoute />}>
           <Route path="/auth" element={<AuthLayout />}>
             <Route index element={<Navigate to="login" replace />} />
@@ -94,27 +114,64 @@ export function AppRouter() {
           </Route>
         </Route>
 
+        {/* Protected */}
         <Route element={<ProtectedRoute />}>
           <Route path="/app" element={<DashboardLayout />}>
             <Route index element={<DashboardPage />} />
+
+            {/* Users */}
             <Route path="users">
               <Route
                 element={
-                  <RoleRoute allowedRoles={["ADMIN", "SUPER_ADMIN"]} />
+                  <RoleRoute
+                    allowedRoles={["ADMIN", "SUPER_ADMIN"]}
+                  />
                 }
               >
                 <Route index element={<UserPage />} />
               </Route>
+
+              {/* Super Admin */}
               <Route
-                element={<RoleRoute allowedRoles={["SUPER_ADMIN"]} />}
+                element={
+                  <RoleRoute allowedRoles={["SUPER_ADMIN"]} />
+                }
               >
-                <Route path="superadmin" element={<SuperAdminPage />} />
+                <Route
+                  path="superadmin"
+                  element={<SuperAdminPage />}
+                />
               </Route>
             </Route>
-            <Route path="*" element={<ModulePlaceholderPage />} />
+
+            {/* Library */}
+            <Route
+              element={
+                <RoleRoute
+                  allowedRoles={[
+                    "ADMIN",
+                    "SUPER_ADMIN",
+                    "LIBRARIAN",
+                    "MEMBER",
+                  ]}
+                />
+              }
+            >
+              <Route
+                path="libraries"
+                element={<LibraryPage />}
+              />
+            </Route>
+
+            {/* Other modules */}
+            <Route
+              path="*"
+              element={<ModulePlaceholderPage />}
+            />
           </Route>
         </Route>
 
+        {/* Not Found */}
         <Route path="*" element={<RootRedirect />} />
       </Routes>
     </Suspense>
